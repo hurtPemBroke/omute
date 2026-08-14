@@ -1,0 +1,793 @@
+1. index.html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="data-spm" content="wxz" />
+    <meta name="aplus-core" content="aplus.js" />
+    <title>∅MUTE — 空集不是无，而是被定义了的沉默</title>
+    <script>
+      window.__CONFIG__ = { siteId: "WS20260814003620000001" };
+    </script>
+    <script src="//o.alicdn.com/msea-fe/wxz-aes/index.js"></script>
+    <script src="https://ultron-agent.wanwang.xin/ultron-loader.js?appId=WS20260814003620000001"></script>
+  </head>
+  <body data-spm="ai">
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+2. src/main.tsx
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import { routes } from "./routes";
+
+import "./index.css";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <HelmetProvider>
+      <RouterProvider router={createBrowserRouter(routes)} />
+    </HelmetProvider>
+  </StrictMode>,
+);
+3. src/routes.tsx
+import { RouteObject } from "react-router-dom";
+import { Layout } from "./layout";
+import Home from "./pages/Home";
+import Philosophy from "./pages/Philosophy";
+import Products from "./pages/Products";
+import ProductDetail from "./pages/ProductDetail";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+
+export const routes: RouteObject[] = [
+  {
+    element: <Layout />,
+    children: [
+      { path: "/", element: <Home /> },
+      { path: "/philosophy", element: <Philosophy /> },
+      { path: "/products", element: <Products /> },
+      { path: "/products/:productId", element: <ProductDetail /> },
+      { path: "/about", element: <About /> },
+      { path: "/contact", element: <Contact /> },
+      { path: "*", element: <Home /> },
+    ],
+  },
+];
+4. src/layout.tsx
+import { Outlet, useLocation } from "react-router-dom";
+import Navigation from "@/components/generated/Navigation";
+import Footer from "@/components/generated/Footer";
+import { useEffect } from "react";
+
+export function Layout() {
+  const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  return (
+    <div className="flex flex-col min-h-screen bg-charcoal">
+      <Navigation />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+5. tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: ["class"],
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  theme: {
+    extend: {
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
+      },
+      colors: {
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
+        popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
+        primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
+        secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
+        muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
+        accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
+        destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        chart: { 1: "hsl(var(--chart-1))", 2: "hsl(var(--chart-2))", 3: "hsl(var(--chart-3))", 4: "hsl(var(--chart-4))", 5: "hsl(var(--chart-5))" },
+        sidebar: { DEFAULT: "hsl(var(--sidebar-background))", foreground: "hsl(var(--sidebar-foreground))", primary: "hsl(var(--sidebar-primary))", "primary-foreground": "hsl(var(--sidebar-primary-foreground))", accent: "hsl(var(--sidebar-accent))", "accent-foreground": "hsl(var(--sidebar-accent-foreground))", border: "hsl(var(--sidebar-border))", ring: "hsl(var(--sidebar-ring))" },
+        charcoal: "#1A1A1A",
+        "cold-gray": "#C8C0C0",
+        "mid-gray": "#6B6B6B",
+        "text-light": "#E0E0E0",
+        "text-dark": "#1A1A1A",
+        chrome: { DEFAULT: "#C8C8C8", light: "#E8E8E8", dark: "#A8A8A8" },
+      },
+      fontFamily: {
+        sans: ["'Inter'", "'Helvetica Neue'", "Arial", "sans-serif"],
+        mono: ["'JetBrains Mono'", "'SF Mono'", "monospace"],
+      },
+      letterSpacing: {
+        wide: "0.15em",
+        wider: "0.25em",
+        widest: "0.3em",
+      },
+      keyframes: {
+        "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
+        "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },
+        float: { "0%, 100%": { transform: "translateY(0px)" }, "50%": { transform: "translateY(-20px)" } },
+        breathe: { "0%, 100%": { opacity: "1" }, "50%": { opacity: "0.3" } },
+        "scroll-reveal": { from: { opacity: "0", transform: "translateY(30px)" }, to: { opacity: "1", transform: "translateY(0)" } },
+        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+        "empty-fill": { "0%": { strokeWidth: "2", fillOpacity: "0" }, "60%": { strokeWidth: "1", fillOpacity: "0" }, "100%": { strokeWidth: "0", fillOpacity: "1" } },
+      },
+      animation: {
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
+        float: "float 3s ease-in-out infinite",
+        breathe: "breathe 3s ease-in-out infinite",
+        "scroll-reveal": "scroll-reveal 800ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards",
+        "fade-in": "fade-in 800ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards",
+        "empty-fill": "empty-fill 2500ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards",
+      },
+      typography: { DEFAULT: { css: { maxWidth: "100ch" } } },
+    },
+  },
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+};
+6. src/index.css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@plugin "@tailwindcss/typography";
+
+@layer base {
+  :root {
+    --background: 0 0% 10%;
+    --foreground: 0 0% 88%;
+    --card: 0 0% 12%;
+    --card-foreground: 0 0% 88%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 88%;
+    --primary: 0 0% 78%;
+    --primary-foreground: 0 0% 10%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 88%;
+    --muted: 0 0% 18%;
+    --muted-foreground: 0 0% 55%;
+    --accent: 0 0% 20%;
+    --accent-foreground: 0 0% 88%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 22%;
+    --input: 0 0% 22%;
+    --ring: 0 0% 78%;
+    --chart-1: 0 0% 60%;
+    --chart-2: 0 0% 50%;
+    --chart-3: 0 0% 40%;
+    --chart-4: 0 0% 70%;
+    --chart-5: 0 0% 30%;
+    --radius: 0px;
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 88%;
+    --sidebar-primary: 0 0% 78%;
+    --sidebar-primary-foreground: 0 0% 10%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 88%;
+    --sidebar-border: 0 0% 22%;
+    --sidebar-ring: 0 0% 78%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-charcoal text-text-light;
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html { scroll-behavior: smooth; }
+  ::selection { background-color: rgba(200, 200, 200, 0.2); color: #E8E8E8; }
+}
+
+@layer components {
+  .chrome-gradient { background: linear-gradient(135deg, #A8A8A8, #E8E8E8, #A8A8A8); }
+  .chrome-text {
+    background: linear-gradient(135deg, #A8A8A8, #E8E8E8, #A8A8A8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .chrome-border { border-image: linear-gradient(135deg, #A8A8A8, #E8E8E8, #A8A8A8) 1; }
+
+  .nav-underline { position: relative; }
+  .nav-underline::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: linear-gradient(135deg, #A8A8A8, #E8E8E8, #A8A8A8);
+    transition: width 300ms ease-out;
+  }
+  .nav-underline:hover::after { width: 100%; }
+
+  .form-input {
+    @apply bg-transparent border border-mid-gray px-4 py-3 text-text-light font-sans text-sm tracking-wide;
+    transition: border-color 300ms ease-out;
+  }
+  .form-input:focus { outline: none; border-color: #C8C8C8; }
+  .form-input::placeholder { color: #6B6B6B; }
+}
+
+.opacity-0:not([class*="animate-"]):not([class*="group-hover"]):not([class*="opacity-100"]):not([class*="pointer-events-none"]) {
+  pointer-events: none;
+}
+ 
+7. src/components/generated/Navigation.tsx
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { FaBars, FaTimes } from "react-icons/fa";
+
+const navItems = [
+  { label: "首页", path: "/" },
+  { label: "哲学", path: "/philosophy" },
+  { label: "产品", path: "/products" },
+  { label: "关于", path: "/about" },
+  { label: "联系", path: "/contact" },
+];
+
+export default function Navigation() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => { setMenuOpen(false); }, [location]);
+
+  return (
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-charcoal/95 backdrop-blur-sm border-b border-mid-gray/20" : "bg-transparent"}`}>
+      <div className="max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between h-20">
+        <Link to="/" className="font-sans text-xl tracking-widest text-white font-bold">
+          <span className="text-2xl">∅</span>MUTE
+        </Link>
+        <div className="hidden md:flex items-center gap-10">
+          {navItems.map((item) => (
+            <Link key={item.path} to={item.path} className={`nav-underline text-xs tracking-wider uppercase transition-colors duration-300 ${location.pathname === item.path ? "text-chrome-light" : "text-mid-gray hover:text-text-light"}`}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
+        <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-mid-gray hover:text-text-light transition-colors duration-300" aria-label={menuOpen ? "关闭菜单" : "打开菜单"}>
+          {menuOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
+        </button>
+      </div>
+      {menuOpen && (
+        <div className="md:hidden fixed inset-0 top-20 bg-charcoal z-40 flex flex-col items-center justify-center gap-10 animate-fade-in">
+          {navItems.map((item) => (
+            <Link key={item.path} to={item.path} className={`text-sm tracking-widest uppercase transition-colors duration-300 ${location.pathname === item.path ? "text-chrome-light" : "text-mid-gray hover:text-text-light"}`}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </nav>
+  );
+}
+ 
+8. src/components/generated/Footer.tsx
+import { FaInstagram } from "react-icons/fa6";
+
+function XiaohongshuIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+      <path d="M12 8v8M8 12h8" />
+    </svg>
+  );
+}
+
+export default function Footer() {
+  return (
+    <footer className="bg-charcoal border-t border-mid-gray/20 py-16 px-6 lg:px-12">
+      <div className="max-w-7xl mx-auto flex flex-col items-center gap-8">
+        <p className="text-xs tracking-widest text-mid-gray uppercase">SILENCE IS A MATERIAL.</p>
+        <div className="flex items-center gap-8">
+          <a href="https://www.xiaohongshu.com" target="_blank" rel="noopener noreferrer" className="text-mid-gray hover:text-chrome-light transition-colors duration-300" aria-label="小红书">
+            <XiaohongshuIcon />
+          </a>
+          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="text-mid-gray hover:text-chrome-light transition-colors duration-300" aria-label="Instagram">
+            <FaInstagram size={18} />
+          </a>
+        </div>
+        <p className="text-[11px] tracking-wider text-mid-gray/50">© 2024 ∅MUTE. ALL RIGHTS RESERVED.</p>
+      </div>
+    </footer>
+  );
+}
+ 
+9. src/components/generated/ScrollReveal.tsx
+import { useEffect, useRef, useState } from "react";
+
+interface ScrollRevealProps {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}
+
+export default function ScrollReveal({ children, className = "", delay = 0 }: ScrollRevealProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) { setIsVisible(true); observer.unobserve(entry.target); }
+      },
+      { threshold: 0.15 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={`transition-all duration-[800ms] ${className}`} style={{ transitionTimingFunction: "cubic-bezier(0.25, 0.1, 0.25, 1)", transitionDelay: `${delay}ms`, opacity: isVisible ? 1 : 0, transform: isVisible ? "translateY(0)" : "translateY(30px)" }}>
+      {children}
+    </div>
+  );
+}
+ 
+10. src/pages/Home.tsx
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { PageMeta } from "@/components/common/PageMeta";
+import ScrollReveal from "@/components/generated/ScrollReveal";
+
+export default function Home() {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoaded(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <>
+      <PageMeta title="∅MUTE — 空集不是无，而是被定义了的沉默" description="∅MUTE，以空集×静默为哲学核心的冷感工业风美妆品牌。SILENCE IS A MATERIAL." keywords={["∅MUTE", "哑光唇釉", "冷感美妆", "极简美学", "工业风"]} />
+
+      <section className="relative min-h-screen flex flex-col items-center justify-center bg-charcoal overflow-hidden">
+        <div className="flex flex-col items-center gap-8">
+          <div className="relative flex items-baseline gap-1">
+            <span className="text-chrome-light transition-all duration-[2500ms]" style={{ transitionTimingFunction: "cubic-bezier(0.25, 0.1, 0.25, 1)", fontSize: "clamp(80px, 15vw, 160px)", lineHeight: 1, opacity: loaded ? 1 : 0 }}>
+              <svg viewBox="0 0 100 100" className="inline-block" style={{ width: "clamp(60px, 11vw, 120px)", height: "clamp(60px, 11vw, 120px)" }}>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#C8C8C8" strokeWidth="2" className="transition-all duration-[2500ms]" style={{ transitionTimingFunction: "cubic-bezier(0.25, 0.1, 0.25, 1)", strokeDasharray: 251, strokeDashoffset: loaded ? 0 : 251, fill: "#C8C8C8", fillOpacity: loaded ? 0.15 : 0, transitionDelay: "500ms" }} />
+                <line x1="10" y1="90" x2="90" y2="10" stroke="#C8C8C8" strokeWidth="2" className="transition-all duration-[2000ms]" style={{ transitionTimingFunction: "cubic-bezier(0.25, 0.1, 0.25, 1)", strokeDasharray: 113, strokeDashoffset: loaded ? 0 : 113, transitionDelay: "800ms" }} />
+              </svg>
+            </span>
+            <span className="font-sans font-bold tracking-widest text-white transition-all duration-[1500ms]" style={{ transitionTimingFunction: "cubic-bezier(0.25, 0.1, 0.25, 1)", fontSize: "clamp(32px, 6vw, 72px)", letterSpacing: "0.2em", opacity: loaded ? 1 : 0, transform: loaded ? "translateY(0)" : "translateY(10px)", transitionDelay: "1200ms" }}>MUTE</span>
+          </div>
+          <p className="text-sm md:text-base text-mid-gray tracking-wider max-w-md text-center transition-all duration-[1200ms]" style={{ transitionTimingFunction: "cubic-bezier(0.25, 0.1, 0.25, 1)", opacity: loaded ? 1 : 0, transform: loaded ? "translateY(0)" : "translateY(15px)", transitionDelay: "1800ms" }}>空集不是无，而是被定义了的沉默</p>
+          <p className="text-xs tracking-widest text-chrome-dark uppercase transition-all duration-[1200ms]" style={{ transitionTimingFunction: "cubic-bezier(0.25, 0.1, 0.25, 1)", opacity: loaded ? 1 : 0, transitionDelay: "2400ms" }}>Silence is a Material.</p>
+        </div>
+        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 animate-breathe" style={{ animationDelay: "3000ms" }}>
+          <span className="text-[11px] tracking-widest text-mid-gray/60 uppercase">向下探索沉默</span>
+          <div className="w-px h-8 bg-gradient-to-b from-mid-gray/40 to-transparent" />
+        </div>
+      </section>
+
+      <section className="bg-charcoal py-32 px-6 lg:px-12">
+        <div className="max-w-4xl mx-auto">
+          <ScrollReveal>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
+              <Link to="/philosophy" className="group flex flex-col gap-4 p-8 border border-mid-gray/10 hover:border-chrome-dark/40 transition-all duration-500">
+                <span className="text-xs tracking-widest text-mid-gray uppercase">01</span>
+                <h3 className="text-lg tracking-wider text-text-light font-light group-hover:text-chrome-light transition-colors duration-500">品牌哲学</h3>
+                <p className="text-sm text-mid-gray leading-relaxed">空集与静默，减法的艺术</p>
+              </Link>
+              <Link to="/products" className="group flex flex-col gap-4 p-8 border border-mid-gray/10 hover:border-chrome-dark/40 transition-all duration-500">
+                <span className="text-xs tracking-widest text-mid-gray uppercase">02</span>
+                <h3 className="text-lg tracking-wider text-text-light font-light group-hover:text-chrome-light transition-colors duration-500">哑光唇釉</h3>
+                <p className="text-sm text-mid-gray leading-relaxed">三款色号，三种沉默</p>
+              </Link>
+              <Link to="/contact" className="group flex flex-col gap-4 p-8 border border-mid-gray/10 hover:border-chrome-dark/40 transition-all duration-500">
+                <span className="text-xs tracking-widest text-mid-gray uppercase">03</span>
+                <h3 className="text-lg tracking-wider text-text-light font-light group-hover:text-chrome-light transition-colors duration-500">预约体验</h3>
+                <p className="text-sm text-mid-gray leading-relaxed">发送你的第一声沉默</p>
+              </Link>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+    </>
+  );
+}
+
+11. src/pages/Philosophy.tsx
+import { PageMeta } from "@/components/common/PageMeta";
+import ScrollReveal from "@/components/generated/ScrollReveal";
+
+const paragraphs = [
+  "MUTE的灵感，来自一个数学符号和一个选择。",
+  "∅是空集——不是无，而是被定义了的空。它有一个形状、一个边界、一种沉默的存在感。",
+  "MUTE是静默——不是没有声音，而是主动选择不说话。在过度表达的时代，静默是一种清醒。",
+  "我们把两个词放在一起，是因为我们相信：美，不是叠加，而是减去。",
+  '减去多余的色彩、多余的表达、多余的"你应该"。直到剩下那个什么都不是、却又什么都是的你。',
+];
+
+export default function Philosophy() {
+  return (
+    <>
+      <PageMeta title="品牌哲学 — ∅MUTE" description="∅MUTE的灵感，来自一个数学符号和一个选择。美，不是叠加，而是减去。" keywords={["∅MUTE", "品牌哲学", "空集", "静默", "减法美学"]} />
+      <section className="min-h-screen bg-cold-gray py-32 md:py-48 px-6 lg:px-12">
+        <div className="max-w-3xl mx-auto">
+          <ScrollReveal>
+            <h1 className="text-text-dark font-bold tracking-widest mb-24" style={{ fontSize: "clamp(40px, 8vw, 72px)" }}> = 空集</h1>
+          </ScrollReveal>
+          <div className="flex flex-col gap-0">
+            {paragraphs.map((text, index) => (
+              <ScrollReveal key={index} delay={index * 150}>
+                <div className="py-10 md:py-14">
+                  <p className="text-text-dark/80 text-base md:text-lg leading-[2] tracking-wide font-light">{text}</p>
+                  {index < paragraphs.length - 1 && <div className="w-16 h-px bg-mid-gray/40 mt-10 md:mt-14" />}
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+          <ScrollReveal delay={200}>
+            <div className="mt-32 md:mt-48 pt-16 border-t border-mid-gray/30">
+              <p className="text-text-dark text-xl md:text-2xl tracking-wider font-light text-center">沉默，是我们能发出的最大声音。</p>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+    </>
+  );
+}
+ 
+12. src/pages/Products.tsx
+import { Link } from "react-router-dom";
+import { PageMeta } from "@/components/common/PageMeta";
+import ScrollReveal from "@/components/generated/ScrollReveal";
+
+interface Product {
+  id: string;
+  number: string;
+  name: string;
+  description: string;
+  color: string;
+  colorName: string;
+}
+
+const products: Product[] = [
+  { id: "cold-steel", number: "01", name: "COLD STEEL", description: "冷冽灰调，适合所有肤色", color: "#8A8A8A", colorName: "冷钢灰" },
+  { id: "charcoal", number: "02", name: "CHARCOAL", description: "深邃炭黑，哑光质地", color: "#2A2A2A", colorName: "炭黑" },
+  { id: "frosted-mauve", number: "03", name: "FROSTED MAUVE", description: "冷调霜粉，柔和克制", color: "#B89BA8", colorName: "霜粉" },
+];
+
+function ProductCard({ product, index }: { product: Product; index: number }) {
+  return (
+    <ScrollReveal delay={index * 150}>
+      <Link to={`/products/${product.id}`} className="group block border-b border-mid-gray/15 hover:border-chrome-dark/30 transition-all duration-500">
+        <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16 py-12 md:py-16">
+          <div className="flex-shrink-0 flex items-center gap-6 md:gap-10">
+            <span className="font-mono text-xs tracking-wider text-mid-gray">{product.number}</span>
+            <div className="w-20 h-20 md:w-28 md:h-28 rounded-none transition-all duration-500 group-hover:scale-105" style={{ backgroundColor: product.color }} />
+          </div>
+          <div className="flex-1 flex flex-col gap-3">
+            <div className="flex items-baseline gap-4">
+              <h3 className="text-lg md:text-xl tracking-widest text-text-light font-light group-hover:text-chrome-light transition-colors duration-500">{product.name}</h3>
+              <span className="text-xs tracking-wider text-mid-gray">{product.colorName}</span>
+            </div>
+            <p className="text-sm text-mid-gray tracking-wide leading-relaxed">{product.description}</p>
+            <span className="font-mono text-[11px] tracking-wider text-mid-gray/60 mt-1">5g / 0.17 FL OZ</span>
+          </div>
+          <div className="hidden md:flex flex-col items-end gap-2">
+            <div className="w-16 h-24 rounded-sm bg-gradient-to-b from-mid-gray/20 to-transparent border border-mid-gray/10 flex items-center justify-center">
+              <div className="w-4 h-16 rounded-sm" style={{ background: `linear-gradient(180deg, #4A4A4A 0%, #3A3A3A 40%, ${product.color} 40%, ${product.color} 100%)` }} />
+            </div>
+          </div>
+          <div className="md:hidden">
+            <span className="text-xs tracking-widest text-mid-gray group-hover:text-chrome-light transition-colors duration-300 uppercase">查看详情 →</span>
+          </div>
+        </div>
+      </Link>
+    </ScrollReveal>
+  );
+}
+
+export default function Products() {
+  return (
+    <>
+      <PageMeta title="哑光唇釉 — ∅MUTE" description="三款哑光唇釉，三种沉默。COLD STEEL / CHARCOAL / FROSTED MAUVE，枪铁色金属质感管身。" keywords={["∅MUTE", "唇釉", "哑光唇釉", "COLD STEEL", "CHARCOAL", "FROSTED MAUVE"]} />
+      <section className="min-h-screen bg-charcoal py-32 md:py-48 px-6 lg:px-12">
+        <div className="max-w-4xl mx-auto">
+          <ScrollReveal>
+            <div className="mb-20 md:mb-32">
+              <p className="font-mono text-xs tracking-widest text-mid-gray mb-4">LIP GLOSS COLLECTION</p>
+              <h1 className="text-3xl md:text-5xl tracking-wider text-text-light font-light">三种沉默</h1>
+            </div>
+          </ScrollReveal>
+          <div>{products.map((product, index) => <ProductCard key={product.id} product={product} index={index} />)}</div>
+          <ScrollReveal delay={300}>
+            <div className="mt-20 md:mt-32 flex flex-col items-center gap-8">
+              <Link to="/contact" className="group relative inline-flex items-center gap-3 border border-chrome-dark px-10 py-4 text-xs tracking-widest uppercase text-chrome-light hover:text-charcoal transition-all duration-500 overflow-hidden">
+                <span className="absolute inset-0 chrome-gradient opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <span className="relative z-10">预约体验</span>
+              </Link>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+    </>
+  );
+}
+ 
+13. src/pages/ProductDetail.tsx
+import { useParams, Link, Navigate } from "react-router-dom";
+import { PageMeta } from "@/components/common/PageMeta";
+import ScrollReveal from "@/components/generated/ScrollReveal";
+
+interface ProductData {
+  id: string;
+  number: string;
+  name: string;
+  description: string;
+  color: string;
+  colorName: string;
+  story: string;
+  imageUrl: string;
+}
+
+const products: Record<string, ProductData> = {
+  "cold-steel": { id: "cold-steel", number: "01", name: "COLD STEEL", description: "冷冽灰调，适合所有肤色", color: "#8A8A8A", colorName: "冷钢灰", story: "灵感来自冬日清晨的第一缕冷光。它不张扬，不讨好，只是安静地存在。适合所有肤色，因为它不试图改变你，而是让你成为自己。", imageUrl: "https://material-image.wanwang.xin/1616786638856997/WS20260814003620000001/66843aa3-50d9-4d01-9691-7fd25ca46ae9.png" },
+  charcoal: { id: "charcoal", number: "02", name: "CHARCOAL", description: "深邃炭黑，哑光质地", color: "#2A2A2A", colorName: "炭黑", story: "炭黑不是黑色的终结，而是所有色彩的起点。它吸收光线，也吸收目光。哑光质地让沉默有了触感，让克制有了重量。", imageUrl: "https://material-image.wanwang.xin/1616786638856997/WS20260814003620000001/06356c46-6917-43ee-803f-de85cf41ffd2.png" },
+  "frosted-mauve": { id: "frosted-mauve", number: "03", name: "FROSTED MAUVE", description: "冷调霜粉，柔和克制", color: "#B89BA8", colorName: "霜粉", story: "霜粉不是甜美，而是温柔的克制。冷调的粉，像冬夜里远处传来的低语，不热烈，却让人想靠近。柔和，但不软弱。", imageUrl: "https://material-image.wanwang.xin/1616786638856997/WS20260814003620000001/2607ea38-c644-4d40-a4f0-f100d3666414.png" },
+};
+
+function ProductRender({ product }: { product: ProductData }) {
+  return (
+    <div className="relative flex flex-col items-center">
+      <div className="relative w-full max-w-sm md:max-w-md aspect-square flex items-center justify-center">
+        <div className="absolute inset-0 bg-gradient-to-b from-mid-gray/5 via-transparent to-mid-gray/5" />
+        <img src={product.imageUrl} alt={`${product.name} 唇釉渲染图`} className="relative z-10 w-full h-full object-contain drop-shadow-2xl" />
+      </div>
+      <div className="mt-12 flex justify-center">
+        <div className="w-40 h-52 md:w-48 md:h-60 border border-mid-gray/20 flex items-center justify-center relative overflow-hidden bg-gradient-to-b from-mid-gray/5 to-transparent">
+          <svg viewBox="0 0 100 100" className="w-16 h-16 md:w-20 md:h-20" style={{ color: product.color }}>
+            <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+            <line x1="15" y1="85" x2="85" y2="15" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+          </svg>
+          <div className="absolute bottom-4 left-0 right-0 text-center">
+            <span className="font-mono text-[9px] tracking-widest text-mid-gray/50 uppercase">∅MUTE</span>
+          </div>
+          <div className="absolute top-4 left-4 right-4 flex justify-between">
+            <span className="text-[8px] tracking-wider text-mid-gray/30">{product.number}</span>
+            <span className="text-[8px] tracking-wider text-mid-gray/30">5g</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ProductDetail() {
+  const { productId } = useParams<{ productId: string }>();
+  const product = productId ? products[productId] : undefined;
+
+  if (!product) return <Navigate to="/products" replace />;
+
+  return (
+    <>
+      <PageMeta title={`${product.name} — ∅MUTE`} description={`${product.name}，${product.description}。${product.story}`} keywords={["∅MUTE", product.name, "唇釉", product.colorName]} />
+      <section className="min-h-screen bg-charcoal py-32 md:py-48 px-6 lg:px-12">
+        <div className="max-w-5xl mx-auto">
+          <ScrollReveal>
+            <div className="mb-12">
+              <Link to="/products" className="inline-flex items-center gap-3 text-xs tracking-widest text-mid-gray hover:text-chrome-light transition-colors duration-300 uppercase">
+                <span className="w-6 h-px bg-mid-gray" />返回产品列表
+              </Link>
+            </div>
+          </ScrollReveal>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
+            <ScrollReveal delay={100}>
+              <div className="flex flex-col gap-8">
+                <div className="flex items-baseline gap-4">
+                  <span className="font-mono text-sm tracking-wider text-mid-gray">{product.number}</span>
+                  <h1 className="text-3xl md:text-4xl tracking-widest text-text-light font-light">{product.name}</h1>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-none" style={{ backgroundColor: product.color }} />
+                  <div>
+                    <p className="text-sm tracking-wider text-text-light">{product.colorName}</p>
+                    <p className="text-xs tracking-wide text-mid-gray mt-1">{product.description}</p>
+                  </div>
+                </div>
+                <div className="w-12 h-px bg-mid-gray/40 my-4" />
+                <p className="text-base text-text-light/80 leading-[2] tracking-wide font-light">{product.story}</p>
+                <div className="mt-4"><span className="font-mono text-xs tracking-wider text-mid-gray/60">5g / 0.17 FL OZ</span></div>
+                <div className="mt-8">
+                  <Link to="/contact" className="group relative inline-flex items-center gap-3 border border-chrome-dark px-10 py-4 text-xs tracking-widest uppercase text-chrome-light hover:text-charcoal transition-all duration-500 overflow-hidden">
+                    <span className="absolute inset-0 chrome-gradient opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <span className="relative z-10">预约体验</span>
+                  </Link>
+                </div>
+              </div>
+            </ScrollReveal>
+            <ScrollReveal delay={200}>
+              <ProductRender product={product} />
+            </ScrollReveal>
+          </div>
+          <ScrollReveal delay={300}>
+            <div className="mt-24 md:mt-32 pt-12 border-t border-mid-gray/15">
+              <p className="text-xs tracking-widest text-mid-gray uppercase mb-6">包装理念</p>
+              <p className="text-sm text-text-light/70 leading-[2] tracking-wide font-light max-w-2xl">∅MUTE 的包装以"镂空"为核心设计语言。∅符号被雕刻于盒体之上，光线穿透其中，在桌面上投下沉默的阴影。枪铁色金属管身搭配磨砂黑盖，触感冷冽，握持沉稳。每一支唇釉，都是一件可以握在手中的建筑。</p>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+    </>
+  );
+}
+
+14. src/pages/About.tsx
+import { PageMeta } from "@/components/common/PageMeta";
+import ScrollReveal from "@/components/generated/ScrollReveal";
+import { FaInstagram } from "react-icons/fa6";
+
+function XiaohongshuIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+      <path d="M12 8v8M8 12h8" />
+    </svg>
+  );
+}
+
+export default function About() {
+  return (
+    <>
+      <PageMeta title="关于 — ∅MUTE" description="∅MUTE，为不想被定义的人而做。以空集×静默为哲学核心的冷感工业风美妆品牌。" keywords={["∅MUTE", "品牌故事", "关于", "冷感美妆"]} />
+      <section className="min-h-screen bg-charcoal py-32 md:py-48 px-6 lg:px-12">
+        <div className="max-w-3xl mx-auto">
+          <ScrollReveal>
+            <div className="mb-20 md:mb-32">
+              <p className="font-mono text-xs tracking-widest text-mid-gray mb-4">ABOUT ∅MUTE</p>
+              <h1 className="text-3xl md:text-5xl tracking-wider text-text-light font-light">关于</h1>
+            </div>
+          </ScrollReveal>
+          <ScrollReveal delay={100}>
+            <div className="mb-24 md:mb-36">
+              <div className="w-12 h-px bg-mid-gray/40 mb-10" />
+              <p className="text-text-light/80 text-base md:text-lg leading-[2] tracking-wide font-light">∅MUTE诞生于一个简单的信念：在过度表达的时代，沉默本身就是一种态度。我们不追逐潮流的色彩，不迎合主流的审美标准。我们以数学中的空集符号为起点，以静默为语言，创造出属于那些不愿被定义的人的美妆产品。每一支唇釉，都是对"减法美学"的实践。</p>
+            </div>
+          </ScrollReveal>
+          <ScrollReveal delay={200}>
+            <div className="mb-24 md:mb-36 text-center py-16 md:py-24 border-t border-b border-mid-gray/15">
+              <p className="text-2xl md:text-4xl tracking-wider text-text-light font-light leading-relaxed">"为不想被定义的人而做"</p>
+              <p className="mt-6 text-xs tracking-widest text-mid-gray">— 创始人理念</p>
+            </div>
+          </ScrollReveal>
+          <ScrollReveal delay={300}>
+            <div className="mb-24 md:mb-36 flex justify-center">
+              <div className="w-48 h-64 md:w-56 md:h-72 border border-mid-gray/20 flex items-center justify-center relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-b from-mid-gray/5 to-transparent" />
+                <svg viewBox="0 0 100 100" className="w-20 h-20 text-mid-gray/40">
+                  <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" strokeWidth="1" />
+                  <line x1="15" y1="85" x2="85" y2="15" stroke="currentColor" strokeWidth="1" />
+                </svg>
+                <span className="absolute bottom-4 text-[10px] tracking-widest text-mid-gray/40 uppercase">∅ Package</span>
+              </div>
+            </div>
+          </ScrollReveal>
+          <ScrollReveal delay={400}>
+            <div className="border-t border-mid-gray/15 pt-12">
+              <div className="flex flex-col gap-6">
+                <div>
+                  <p className="text-xs tracking-widest text-mid-gray mb-2 uppercase">Email</p>
+                  <a href="mailto:hello@omute.com" className="text-sm tracking-wide text-text-light hover:text-chrome-light transition-colors duration-300">hello@omute.com</a>
+                </div>
+                <div>
+                  <p className="text-xs tracking-widest text-mid-gray mb-3 uppercase">Social</p>
+                  <div className="flex items-center gap-6">
+                    <a href="https://www.xiaohongshu.com" target="_blank" rel="noopener noreferrer" className="text-mid-gray hover:text-chrome-light transition-colors duration-300" aria-label="小红书"><XiaohongshuIcon /></a>
+                    <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="text-mid-gray hover:text-chrome-light transition-colors duration-300" aria-label="Instagram"><FaInstagram size={18} /></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+    </>
+  );
+}
+ 
+15. src/pages/Contact.tsx
+import { useState } from "react";
+import { PageMeta } from "@/components/common/PageMeta";
+import ScrollReveal from "@/components/generated/ScrollReveal";
+
+export default function Contact() {
+  const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "" });
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setTimeout(() => { setSubmitting(false); setSubmitted(true); }, 1200);
+  };
+
+  return (
+    <>
+      <PageMeta title="联系 — ∅MUTE" description="向∅MUTE发送你的第一印象。预约体验，或与我们分享你的沉默。" keywords={["∅MUTE", "联系", "预约", "留言"]} />
+      <section className="min-h-screen bg-charcoal py-32 md:py-48 px-6 lg:px-12">
+        <div className="max-w-lg mx-auto">
+          <ScrollReveal>
+            <div className="mb-16 md:mb-24">
+              <p className="font-mono text-xs tracking-widest text-mid-gray mb-4">CONTACT</p>
+              <h1 className="text-3xl md:text-5xl tracking-wider text-text-light font-light">联系</h1>
+            </div>
+          </ScrollReveal>
+          {submitted ? (
+            <ScrollReveal>
+              <div className="flex flex-col items-center justify-center py-24 md:py-32 animate-fade-in">
+                <p className="text-2xl md:text-3xl tracking-wider text-text-light font-light text-center">你已被听见。</p>
+                <div className="w-12 h-px chrome-gradient mt-8" />
+              </div>
+            </ScrollReveal>
+          ) : (
+            <ScrollReveal delay={100}>
+              <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+                <div>
+                  <label className="block text-xs tracking-widest text-mid-gray mb-3 uppercase">姓名</label>
+                  <input type="text" name="name" required value={formData.name} onChange={handleChange} className="form-input w-full" placeholder="你的名字" />
+                </div>
+                <div>
+                  <label className="block text-xs tracking-widest text-mid-gray mb-3 uppercase">邮箱</label>
+                  <input type="email" name="email" required value={formData.email} onChange={handleChange} className="form-input w-full" placeholder="your@email.com" />
+                </div>
+                <div>
+                  <label className="block text-xs tracking-widest text-mid-gray mb-3 uppercase">手机号</label>
+                  <input type="tel" name="phone" required value={formData.phone} onChange={handleChange} className="form-input w-full" placeholder="138 0000 0000" />
+                </div>
+                <div>
+                  <label className="block text-xs tracking-widest text-mid-gray mb-3 uppercase">你对∅MUTE的第一印象</label>
+                  <textarea name="message" value={formData.message} onChange={handleChange} rows={4} className="form-input w-full resize-none" placeholder="写下你的感受..." />
+                </div>
+                <button type="submit" disabled={submitting} className="group relative mt-4 inline-flex items-center justify-center border border-chrome-dark px-10 py-4 text-xs tracking-widest uppercase text-chrome-light hover:text-charcoal transition-all duration-500 overflow-hidden disabled:opacity-50">
+                  <span className="absolute inset-0 chrome-gradient opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <span className="relative z-10">{submitting ? "发送中..." : "发送沉默"}</span>
+                </button>
+              </form>
+            </ScrollReveal>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
